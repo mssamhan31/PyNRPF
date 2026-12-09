@@ -9,7 +9,7 @@ Key steps: every registry entry is ``name -> function(settings) -> Figure``. A n
          cell calls ``show("fig05_two_hypotheses", settings)``; adding a figure later is one
          function and one registry line.
 
-    manuscript (``manuscript.FIGURES``): fig01 to fig12, one panel each at journal column width
+    manuscript (``manuscript.FIGURES``): fig01 to fig13 at journal column width
     supplementary (``SUPPLEMENTARY``):
         supp_fig01  the worked day with the evidence surface, at report size
         supp_fig02  M9 calibration on held-out stations (reliability diagram)
@@ -87,23 +87,23 @@ def supp_worked_day(settings: Settings) -> Any:
     kept = stories.demand_if_kept(y, s)
     corrected = np.where(best.mask(96), stories.demand_if_flipped(y, s), kept)
     left.plot(t, y, color="black", lw=1.3, label="recorded net load y")
-    left.plot(t, s, color=COLORS["orange"], lw=1.0, label="solar estimate s")
-    left.plot(t, kept, color=COLORS["grey"], lw=1.0, ls="--", label="demand if the sign is kept, s + y")
-    left.plot(t, corrected, color=COLORS["blue"], lw=1.3, label="demand if flipped inside the window")
+    left.plot(t, s, color=COLORS["orange"], lw=1.0, label="solar generation estimate s")
+    left.plot(t, kept, color=COLORS["grey"], lw=1.0, ls="--", label="underlying load if the sign is kept, s + y")
+    left.plot(t, corrected, color=COLORS["blue"], lw=1.3, label="underlying load if flipped inside the window")
     if not best.is_null:
         left.axvspan(best.start / 4, (best.end + 1) / 4, color=COLORS["blue"], alpha=0.12, label="best window")
     idx = np.flatnonzero(truth)
     if idx.size:
-        # The reviewers' span as a bar along the bottom edge, so it stays legible when it coincides with the window.
+        # The reviewed span as a bar along the bottom edge, so it stays legible when it coincides with the window.
         edge = blended_transform_factory(left.transData, left.transAxes)
         left.plot([idx[0] / 4, (idx[-1] + 1) / 4], [0.015, 0.015], color=COLORS["red"], lw=6, solid_capstyle="butt",
-                  transform=edge, label="reviewers' span")
+                  transform=edge, label="reviewed span")
     left.axhline(0, color="black", lw=0.5)
     left.set_xlim(0, 24)
     left.set_xticks(range(0, 25, 6))
     left.set_xlabel("Hour of day")
     left.set_ylabel("MW")
-    left.set_title(f"{station}, {date}: the two stories of demand", fontsize=11)
+    left.set_title(f"{station}, {date}: the two stories of underlying load", fontsize=11)
     left.legend(fontsize=8, loc="upper left")
     style_axis(left)
     surface = np.where(np.isfinite(r), r, np.nan)
@@ -193,7 +193,7 @@ def _panel(axis: Any, day: pd.DataFrame, row: pd.Series) -> None:
     applied = row["outcome"] == AUTO_CORRECT
     u0 = s + y
     axis.plot(t, y, color="black", lw=1.2, label="recorded net load")
-    axis.plot(t, s, color=COLORS["orange"], lw=0.9, label="solar estimate")
+    axis.plot(t, s, color=COLORS["orange"], lw=0.9, label="solar generation estimate")
     axis.plot(t, u0, color="grey", lw=0.9, ls="--", label="underlying load, sign kept")
     if candidate.any():
         uc = np.where(candidate, s - y, u0)

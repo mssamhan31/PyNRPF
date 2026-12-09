@@ -98,6 +98,12 @@ def gamma_series(settings: Settings) -> pd.DataFrame:
     return pd.read_parquet(settings.out("gamma") / "gamma_series.parquet")
 
 
+def gamma_predictions(settings: Settings) -> pd.DataFrame:
+    """The saved Gamma forecasts: one row per target interval, model and data condition (``y_pred`` and
+    ``y_reference`` in MW, ``target_timestamp`` in UTC)."""
+    return pd.read_parquet(settings.out("gamma") / "gamma_forecast_predictions.parquet")
+
+
 def paper_dir(settings: Settings, kind: str) -> Path:
     """``paper/figures`` or ``paper/tables`` under the output directory, created on first use."""
     path = settings.out("paper") / kind

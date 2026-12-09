@@ -264,6 +264,7 @@ def artefacts(settings: Settings) -> list[Path]:
                                        "coverage.csv", "sensitivity.csv", "gate.json")]
     inputs += [m9_dir / "calibration_fits.csv", results.operating_points_dir(settings) / "targets.csv",
                results.operating_points_dir(settings) / "frontier.csv", gamma_dir / "gamma_series.parquet",
+               gamma_dir / "gamma_forecast_predictions.parquet",
                gamma_dir / "gamma_forecast_metrics.csv", gamma_dir / "gamma_forecast_impact.csv"]
     write_stage_manifest(settings, "paper", inputs, outputs, started,
                          {"figures": list(figures.FIGURES), "tables": list(tables.TABLES),

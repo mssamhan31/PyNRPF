@@ -1,12 +1,12 @@
 {
-  "code_sha256": "64df838042562255e47b776b474256ca0bf307b2dc7e086e33aab9779cb06b9c",
+  "code_sha256": "6c6d0af58a33f47f5fcc11c960da8efcc963f72e6c7d7ac23ac3609a428eef29",
   "config": {
     "bytes": 6108,
     "path": "config/evaluation.yaml",
     "sha256": "b99ad367eb6f81ba049d7442c03adacb08087668147d1ceab6ac7ec01bed7b45"
   },
-  "created_utc": "2026-09-30T23:30:15+00:00",
-  "elapsed_s": 112.7,
+  "created_utc": "2026-12-09T09:35:47+00:00",
+  "elapsed_s": 114.5,
   "figures": [
     "fig01_sign_error",
     "fig02_two_questions",
@@ -19,7 +19,8 @@
     "fig09_review_days",
     "fig10_remaining_errors",
     "fig11_forecast_week",
-    "fig12_forecast_rmse"
+    "fig12_forecast_example",
+    "fig13_forecast_rmse"
   ],
   "inputs": [
     {
@@ -83,6 +84,11 @@
       "sha256": "e616417cba3f987ef950281acb56d44a1e756c75f1a5d5dfc01e6b191c115e84"
     },
     {
+      "bytes": 397925,
+      "path": "results/05_gamma/gamma_forecast_predictions.parquet",
+      "sha256": "1c6fb8be7333297d2db46192c97d5a6e39705f3fb671f890772bc79e4cce2ba2"
+    },
+    {
       "bytes": 1058,
       "path": "results/05_gamma/gamma_forecast_metrics.csv",
       "sha256": "86505e1d2aae9aa953fe053267ec4ccc1754f59564895bdb191f35aa8b47d02b"
@@ -105,14 +111,14 @@
       "sha256": "206afb985d4c14aaca23ab02c49f54391143dabadea231fc1229c792a3337929"
     },
     {
-      "bytes": 283474,
+      "bytes": 288960,
       "path": "results/paper/figures/fig02_two_questions.png",
-      "sha256": "13d970444d23ae93e4aa038f6005d95553e5ff97130162ac305bccc00c13b3e3"
+      "sha256": "1b55b559a5eca1fcae0751309f869fc621727d979c35340e25a1e16f5d560176"
     },
     {
-      "bytes": 33005,
+      "bytes": 32912,
       "path": "results/paper/figures/fig02_two_questions.pdf",
-      "sha256": "d93cbcb9ee6fe8b62c57b76b51282add97db95f3162ea347383dedfca5765918"
+      "sha256": "fae7878d6e237ab4ce178b0e6d17f4246c40025e260658b40e79d408983d78bb"
     },
     {
       "bytes": 145828,
@@ -135,14 +141,14 @@
       "sha256": "a35585ec8630bc4f3211ef7192b81ff03be3ccf49eac5a7695df2db4895731d0"
     },
     {
-      "bytes": 201749,
+      "bytes": 302224,
       "path": "results/paper/figures/fig05_two_hypotheses.png",
-      "sha256": "996aa0cf9644cc7f3848477a5c6d7cdf5b1e7e40e59a3da0eaea1099ab126770"
+      "sha256": "267ff57a8da77a909f752caa2c63602396e498309bbb99d577ad5b46cc045271"
     },
     {
-      "bytes": 37763,
+      "bytes": 41241,
       "path": "results/paper/figures/fig05_two_hypotheses.pdf",
-      "sha256": "cf3da0a30ddfa5a6d0491e325bd068e494bf112d01a743484c37bddf409255aa"
+      "sha256": "2e919b6c956c75892fbd59a0f7a9b8f9feb6ffd43acde0b1f782fefc58047abd"
     },
     {
       "bytes": 129973,
@@ -195,34 +201,44 @@
       "sha256": "cb73640958bcf11aa614ff2972d2d4037310b7c2fe9d14e05d3dd80d8c4fa2c8"
     },
     {
-      "bytes": 334463,
+      "bytes": 336362,
       "path": "results/paper/figures/fig11_forecast_week.png",
-      "sha256": "5bbf095cd242fbcb1e1dfcec1bfd553b5a91b84765dca6521bd8f2ea5e6bb098"
+      "sha256": "49809547dba08d365661c0bd217544210facf12ad074ebd2ea9b8174e1ecce17"
     },
     {
-      "bytes": 32798,
+      "bytes": 33565,
       "path": "results/paper/figures/fig11_forecast_week.pdf",
-      "sha256": "58295e959fdfb321f2abb2f5eef44ba39f76972a3cfdebbaba986f7868636e82"
+      "sha256": "9d4618bf947f16bab3721062f93417e183c298d28be40f23e012bc6fc6d4cc3c"
     },
     {
-      "bytes": 125647,
-      "path": "results/paper/figures/fig12_forecast_rmse.png",
-      "sha256": "af2dbef4471deddb40ae8ee666afad71d0bf498f97a9adec50f741f97ca26176"
+      "bytes": 631067,
+      "path": "results/paper/figures/fig12_forecast_example.png",
+      "sha256": "466fb2b0274009a468abbdfebc9bded6ee2b97cdca22b94d68e987fc7607f507"
     },
     {
-      "bytes": 31732,
-      "path": "results/paper/figures/fig12_forecast_rmse.pdf",
-      "sha256": "b0c887290eb0fd01308bc20fd850df01d0ca6a572c145d949eab366ca4ba9e94"
+      "bytes": 64387,
+      "path": "results/paper/figures/fig12_forecast_example.pdf",
+      "sha256": "968300e44fea2449fd723efe1324e0d0f3e5800591043db6ca7e7f8bebb00586"
     },
     {
-      "bytes": 185536,
+      "bytes": 131392,
+      "path": "results/paper/figures/fig13_forecast_rmse.png",
+      "sha256": "494be573202fdd53926e3ca162ea486ce5d7403099a511aac73968bcd95a8f8c"
+    },
+    {
+      "bytes": 32083,
+      "path": "results/paper/figures/fig13_forecast_rmse.pdf",
+      "sha256": "f6c5b1da2d0fc0b5efb972635a34fec4740d78a4391fca791d0c40d61d012d41"
+    },
+    {
+      "bytes": 191918,
       "path": "results/paper/supplementary/figures/supp_fig01_worked_day.png",
-      "sha256": "e24ab467fafa8902996db67b74f61c2bdfe698a5531834a61fc3403bf794f7f8"
+      "sha256": "d32d040bd244e573b5cde157ee11562d94549dc39473650f6bf2e3f155470283"
     },
     {
-      "bytes": 40757,
+      "bytes": 40659,
       "path": "results/paper/supplementary/figures/supp_fig01_worked_day.pdf",
-      "sha256": "95426e548608315d09e61160bc3f1ec994cafa71d8754c4420ed096dafbf98a9"
+      "sha256": "6f97efb34fa8dad47b7cf5013ada9f866d840b46f6f8a593bd3589f7a76e2e83"
     },
     {
       "bytes": 95804,
@@ -245,34 +261,34 @@
       "sha256": "baf190e22cbd4ea67e533ac45994be275291e2733531d9b46e4ea77200c44d2d"
     },
     {
-      "bytes": 640647,
+      "bytes": 641045,
       "path": "results/paper/supplementary/figures/supp_fig04_samples_m7.png",
-      "sha256": "872b57e04a74b8ba239de295be1c27043fea027f952aefa9c9c89841b19e796e"
+      "sha256": "763a516499bc9864c8dad85171f1898a2d3d33c65307dd766991e9cbdfe86c0e"
     },
     {
-      "bytes": 119706,
+      "bytes": 119715,
       "path": "results/paper/supplementary/figures/supp_fig04_samples_m7.pdf",
-      "sha256": "6bfc6da49740b9e16bd672c49c7041ffae049c25ae6a4c5682d0a1c2be87f86d"
+      "sha256": "7f399e386beb9ad8eab9d316f376a276c608867f183da108f06bcecf395edd71"
     },
     {
-      "bytes": 698318,
+      "bytes": 698749,
       "path": "results/paper/supplementary/figures/supp_fig05_samples_m8.png",
-      "sha256": "4686a2a213010456cd4d7afba1e4c80b12eb857ea108ee88f60d8c9f4bbcf4c5"
+      "sha256": "d578a1682de216c0af39e0ec38bf0adb7aa4162f8d2062ac1d1208a53d8b7d0c"
     },
     {
-      "bytes": 120450,
+      "bytes": 120471,
       "path": "results/paper/supplementary/figures/supp_fig05_samples_m8.pdf",
-      "sha256": "e44ef5595ff77378ed41306c31d9c12a439a77175be57c4ca5c4794b1b99d944"
+      "sha256": "fe80cab38c52c70c3c0ccf823d1640d7cc782a901b41921f429ddf97a7df8df6"
     },
     {
-      "bytes": 751363,
+      "bytes": 751791,
       "path": "results/paper/supplementary/figures/supp_fig06_samples_m9.png",
-      "sha256": "ea528281e0960ba4caf65dda6f06359f882393f69ecd4d4b1952ea3d3f1cc5df"
+      "sha256": "3c3861a4727bd8b8439fb03d99fa65a7fe43f07553997220846d5a2a95f2b1f8"
     },
     {
-      "bytes": 123341,
+      "bytes": 123356,
       "path": "results/paper/supplementary/figures/supp_fig06_samples_m9.pdf",
-      "sha256": "ce02a9c319d041459d1dd33aade78e04e29c917fc50ffa25f17fc73456c4d3b9"
+      "sha256": "e26dcc8296a4bcd3713c6f86ea270a22ebc02281edbad9144cdd71e1b4b275ec"
     },
     {
       "bytes": 119621,
@@ -295,14 +311,14 @@
       "sha256": "7a69823c90be34c2ca03c904784e6e7800a4a9de923d02acca99440630c9bf89"
     },
     {
-      "bytes": 728,
+      "bytes": 727,
       "path": "results/paper/tables/table01_datasets.csv",
-      "sha256": "9113a5be6572fdcb517e5264e2ce9111a884f88f796d2a040e0a263b0ae43d14"
+      "sha256": "91fcb4e4c2f549bdebf4d66d71c8d971d9a1737e33aa39fd288a6d68fd86b2b5"
     },
     {
-      "bytes": 809,
+      "bytes": 808,
       "path": "results/paper/tables/table01_datasets.md",
-      "sha256": "815fa33d6e022c84ee75b5229cc9f18e249410c0e7a092aff3dcf5b250a08842"
+      "sha256": "183f3e3199a9fa2ed6e9ca3cf3f1f8fb6495f527a3c5d663ed746d2b98f8e992"
     },
     {
       "bytes": 1072,
@@ -335,14 +351,14 @@
       "sha256": "0b4ca8e46f1738ab9fda7a6f9f0f74d876efe10c69f4cbb15dc9fa8d3085ec7c"
     },
     {
-      "bytes": 532,
+      "bytes": 568,
       "path": "results/paper/supplementary/tables/supp_table03_gamma_forecast.csv",
-      "sha256": "23ab36e5fbb7da5f6dc51e37174ecdac944d7cc8712b688496b8fc0296c106de"
+      "sha256": "0483bc8f84ad611ac95ef2644404d842588f0aa3085d823da58de9e07f7e3bf2"
     },
     {
-      "bytes": 411,
+      "bytes": 447,
       "path": "results/paper/supplementary/tables/supp_table03_gamma_forecast.md",
-      "sha256": "cbc97b66c1f7c8b3136a032da8986f12110d7ab3b5d07d3662f61044ef99840c"
+      "sha256": "bca6840bb97f22ad567f4a05ed9e3edc3cfe19060a01dc4268cb7e6fa8b8311e"
     },
     {
       "bytes": 1434,

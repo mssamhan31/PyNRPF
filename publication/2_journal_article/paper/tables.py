@@ -14,7 +14,7 @@ Key steps: every registry entry is ``name -> function(settings) -> DataFrame``. 
     supplementary (``SUPPLEMENTARY``):
         supp_table01  per station, every method
         supp_table02  operating points: precision target, c, review days, false corrections, recall
-        supp_table03  Gamma forecast error, raw versus corrected versus manual
+        supp_table03  Gamma forecast error, uncorrected versus corrected versus reviewed reference
         supp_table04  method summary: settings, fitted numbers, release calibration
         supp_table05  M9 confidence versus coverage      supp_table06  Beta unsure sensitivity
         supp_table07  M9 calibration fits per fold       supp_table08  pooled and macro results with every station
@@ -110,15 +110,15 @@ def operating_points_table(targets: pd.DataFrame, rule: str, cohort: str = "beta
 
 
 def gamma_table(impact: pd.DataFrame) -> pd.DataFrame:
-    """tab05: seven-day-ahead RMSE per forecast model on raw, M9-corrected and manually corrected data."""
+    """tab05: seven-day-ahead RMSE per forecast model on uncorrected, M9-corrected and reviewed reference data."""
     return pd.DataFrame({
         "Forecast model": impact["model_label"].to_numpy(),
-        "Raw RMSE (MW)": impact["raw_rmse_MW"].to_numpy(),
+        "Uncorrected RMSE (MW)": impact["raw_rmse_MW"].to_numpy(),
         "M9-corrected RMSE (MW)": impact["m9_corrected_rmse_MW"].to_numpy(),
-        "Manually corrected RMSE (MW)": impact["manually_corrected_rmse_MW"].to_numpy(),
-        "M9 reduction vs raw (MW)": impact["m9_rmse_reduction_vs_raw_MW"].to_numpy(),
-        "M9 reduction vs raw (%)": impact["m9_rmse_reduction_vs_raw_pct"].to_numpy(),
-        "Remaining gap to manual (MW)": impact["remaining_gap_to_manual_rmse_MW"].to_numpy(),
+        "Reviewed reference RMSE (MW)": impact["manually_corrected_rmse_MW"].to_numpy(),
+        "M9 reduction vs uncorrected (MW)": impact["m9_rmse_reduction_vs_raw_MW"].to_numpy(),
+        "M9 reduction vs uncorrected (%)": impact["m9_rmse_reduction_vs_raw_pct"].to_numpy(),
+        "Remaining gap to reviewed reference (MW)": impact["remaining_gap_to_manual_rmse_MW"].to_numpy(),
     })
 
 

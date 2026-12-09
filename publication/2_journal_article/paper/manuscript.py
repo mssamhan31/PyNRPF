@@ -2,25 +2,27 @@
 
 Inputs:  the reference run under ``results/`` (through ``results``), the Alpha and Beta datasets
          for the day-level figures, and the release calibration of ``pynrpf``.
-Outputs: ``FIGURES`` (``fig01`` to ``fig12``, each ``settings -> Figure``) and ``TABLES``
+Outputs: ``FIGURES`` (``fig01`` to ``fig13``, each ``settings -> Figure``) and ``TABLES``
          (``table01``, ``table02``, each ``settings -> DataFrame``); ``figures.write_all`` and
          ``tables.write_all`` save them under ``results/paper/``.
 Key steps: every figure is drawn at its final size for one column of a two-column IEEE
-         Transactions page (3.5 in wide) with 8 pt type; every figure is one panel without a title
-         (the caption in the manuscript names it); legends sit below the axes so no text overlaps a curve.
+         Transactions page (3.5 in wide) with 8 pt type and without a figure title (the caption in the
+         manuscript names it); panels carry ``(a)``, ``(b)`` labels; legends sit below the axes so no text
+         overlaps a curve.
 
     fig01  expected versus observed reading under a wrong sign (Alpha day, no station identifier)
     fig02  the two tasks on one reviewed Beta day: site-day detection and interval correction
     fig03  Energy IoU on one synthetic day: overlap over union
     fig04  the evaluation design: one of the eighteen station-held-out folds, fitted on Beta only
-    fig05  the worked day under the keep and flip hypotheses of demand
+    fig05  the worked day under the two hypotheses: sign kept, and sign flipped inside the window
     fig06  the evidence of every admissible window of the worked day
     fig07  the calibrated probability and the three decision bands at the control c
     fig08  precision and recall of automatic corrections against c (Beta-sure)
     fig09  days sent to review against c
     fig10  errors left among the automatic decisions against c
     fig11  Gamma: the highest-impact week of the test month
-    fig12  Gamma: one-week-ahead forecast RMSE by model and training data
+    fig12  Gamma: the forecasts of that week against the reviewed reference, by training data
+    fig13  Gamma: one-week-ahead forecast RMSE by model and training data
     table01  the three datasets by role
     table02  headline metrics with bootstrap intervals, Beta-sure first
 
@@ -36,6 +38,7 @@ import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.ticker import MultipleLocator
 
 from pynrpf.m9 import RELEASE_CALIBRATION, bridge, edges, evidence, misfit, stories, windows, winner
 
@@ -127,7 +130,7 @@ def fig02_two_questions(settings: Settings) -> Any:
     figure, (top, bottom) = plt.subplots(2, 1, figsize=(COLUMN_WIDTH, 3.5), sharex=True, sharey=True)
     for axis in (top, bottom):
         axis.plot(HOURS, y, color=COLORS["dark_blue"], lw=1.1, label="recorded net load")
-        axis.plot(HOURS, s, color=COLORS["orange"], lw=0.9, label="solar estimate")
+        axis.plot(HOURS, s, color=COLORS["orange"], lw=0.9, label="solar generation estimate")
         hour_axis(axis)
         axis.set_ylabel("MW")
         style_axis(axis)
@@ -137,7 +140,7 @@ def fig02_two_questions(settings: Settings) -> Any:
     panel_label(bottom, "b", "Intervals: which slots should be flipped?")
     lo, hi = span(truth)
     first, last = int(np.flatnonzero(truth)[0]), int(np.flatnonzero(truth)[-1])
-    bottom.axvspan(lo, hi, color=COLORS["red"], alpha=0.14, lw=0, label="reviewers' span")
+    bottom.axvspan(lo, hi, color=COLORS["red"], alpha=0.14, lw=0, label="reviewed span")
     bottom.plot(HOURS[truth], np.full(int(truth.sum()), -0.5), "|", color=COLORS["red"], ms=6, mew=1.0)
     bottom.text(0.98, 0.93, f"slots {first} to {last}", transform=bottom.transAxes, ha="right", va="top",
                 fontsize=7.5, bbox=NOTE_BOX)
@@ -215,23 +218,37 @@ def fig04_holdout_design(settings: Settings) -> Any:
 
 # ----------------------------------------------------------------------------- fig05 to fig07: the worked day
 
-def draw_two_hypotheses(axis: Any, y: np.ndarray, s: np.ndarray, truth: np.ndarray, best: Any) -> None:
+def two_hypotheses(y: np.ndarray, s: np.ndarray, best: Any) -> dict[str, tuple[np.ndarray, np.ndarray]]:
+    """``(net load, underlying load)`` in MW under each hypothesis: ``"a"`` sign kept, ``"b"`` sign flipped in W.
+
+    Under (b) the net load is ``-y`` inside the window and ``y`` outside, and the underlying load follows it:
+    ``s - y`` inside, ``s + y`` outside.
+    """
+    inside = best.mask(96)
     kept = stories.demand_if_kept(y, s)
-    flipped = np.where(best.mask(96), stories.demand_if_flipped(y, s), kept)
-    axis.plot(HOURS, y, color="black", lw=1.1, label="recorded net load $y$")
-    axis.plot(HOURS, s, color=COLORS["orange"], lw=0.9, label="solar estimate $s$")
-    axis.plot(HOURS, kept, color=COLORS["grey"], lw=0.9, ls="--", label="demand, sign kept ($s+y$)")
-    axis.plot(HOURS, flipped, color=COLORS["blue"], lw=1.1, label="demand, sign flipped in $W^*$")
+    return {"a": (y, kept),
+            "b": (np.where(inside, -y, y), np.where(inside, stories.demand_if_flipped(y, s), kept))}
+
+
+def draw_two_hypotheses(axis: Any, net: np.ndarray, s: np.ndarray, load: np.ndarray, best: Any,
+                        load_colour: str, load_label: str) -> None:
+    """One hypothesis: thin net load and solar, and the underlying load drawn thick because it is the point.
+
+    Args:
+        axis: the panel to draw on.
+        net, s, load: net load, solar generation estimate and underlying load, MW per fifteen-minute slot (96).
+        best: the winning window; its slots are shaded.
+        load_colour, load_label: colour and legend text of the underlying load of this hypothesis.
+    """
     if not best.is_null:
-        axis.axvspan(best.start / 4, (best.end + 1) / 4, color=COLORS["blue"], alpha=0.10, lw=0,
-                     label="best window $W^*$")
-    lo, hi = span(truth)
-    axis.plot([lo, hi], [-0.9, -0.9], color=COLORS["red"], lw=4, solid_capstyle="butt", label="reviewers' span")
+        axis.axvspan(best.start / 4, (best.end + 1) / 4, color=COLORS["blue"], alpha=0.10, lw=0, label="window $W$")
+    axis.plot(HOURS, net, color="black", lw=0.7, label="net load: $y_t$ in (a); $-y_t$ inside $W$ in (b)")
+    axis.plot(HOURS, s, color=COLORS["orange"], lw=0.7, label="solar generation estimate $s_t$")
+    axis.plot(HOURS, load, color=load_colour, lw=2.0, ls="--", label=load_label)
     hour_axis(axis)
-    axis.set_ylim(-2.0, float(np.nanmax(kept)) * 1.08)
     axis.set_ylabel("MW")
-    axis.set_xlabel("Hour of day")
-    style_axis(axis)
+    style_axis(axis, y_continuous=False)
+    axis.yaxis.set_major_locator(MultipleLocator(10))    # the same ticks in both panels
 
 
 def draw_evidence_surface(figure: Any, axis: Any, r: np.ndarray, best: Any) -> None:
@@ -285,12 +302,29 @@ def worked_day_evidence(settings: Settings) -> tuple[np.ndarray, np.ndarray, np.
 
 
 def fig05_two_hypotheses(settings: Settings) -> Any:
-    """The worked day under the keep and flip hypotheses of demand, with the best window and the reviewers' span."""
+    """The worked day under the two hypotheses: (a) sign kept, (b) sign flipped inside the best window W.
+
+    Each panel shows the net load, the solar generation estimate and the underlying load they imply; in (b)
+    the net load is negative inside W, which is how the flipped underlying load is built.
+    """
     apply_paper_style()
-    y, s, truth, _, best = worked_day_evidence(settings)
-    figure, axis = plt.subplots(figsize=(COLUMN_WIDTH, 3.0))
-    draw_two_hypotheses(axis, y, s, truth, best)
-    legend_below(figure, axis, ncol=2)
+    y, s, _, _, best = worked_day_evidence(settings)
+    series = two_hypotheses(y, s, best)
+    panels = (("a", "Reading correct: sign kept", COLORS["grey"],
+               "underlying load, sign kept: $U^0_t = s_t + y_t$"),
+              ("b", "Reading incorrect: sign flipped in $W$", COLORS["blue"],
+               "underlying load, sign flipped: $U^W_t = s_t - y_t$ inside $W$"))
+    figure, axes = plt.subplots(2, 1, figsize=(COLUMN_WIDTH, 4.6), sharex=True, sharey=True)
+    for axis, (letter, title, colour, label) in zip(axes, panels, strict=True):
+        net, load = series[letter]
+        draw_two_hypotheses(axis, net, s, load, best, colour, label)
+        panel_label(axis, letter, title)
+    # One y range for both panels: from below the flipped net load to above the kept underlying load.
+    low, high = min(float(np.nanmin(series["b"][0])), 0.0), float(np.nanmax(series["a"][1]))
+    pad = 0.08 * (high - low)
+    axes[0].set_ylim(low - pad, high + pad)
+    axes[1].set_xlabel("Hour of day")
+    legend_below(figure, axes, ncol=1)
     return figure
 
 
@@ -426,20 +460,25 @@ def fig10_remaining_errors(settings: Settings) -> Any:
     return figure
 
 
-# ----------------------------------------------------------------------------- fig11 and fig12: forecast impact
+# ----------------------------------------------------------------------------- fig11 to fig13: forecast impact
 
-def draw_example_week(axis: Any, series: pd.DataFrame, test_start: str, test_end: str) -> pd.Timestamp:
+def example_week_start(series: pd.DataFrame, test_start: str, test_end: str) -> pd.Timestamp:
+    """The Monday (timezone-naive, UTC) of the test-month week with the largest reviewed correction in MW."""
     in_month = series["timestamp"].between(_utc(test_start), _utc(test_end, end_of_day=True), inclusive="both")
     month = series[in_month].copy()
-    naive = month["timestamp"].dt.tz_localize(None)
-    month["week_start"] = naive.dt.to_period("W-SUN").dt.start_time
+    month["week_start"] = month["timestamp"].dt.tz_localize(None).dt.to_period("W-SUN").dt.start_time
     month["manual_change"] = (month["manually_corrected_MW"] - month["raw_uncorrected_MW"]).abs()
-    week_start = month.groupby("week_start")["manual_change"].sum().idxmax()
-    week = month[naive.between(week_start, week_start + pd.Timedelta(days=7), inclusive="left")]
-    axis.plot(week["timestamp"], week["raw_uncorrected_MW"], color=COLORS["grey"], lw=1.0, label="raw")
+    return month.groupby("week_start")["manual_change"].sum().idxmax()
+
+
+def draw_example_week(axis: Any, series: pd.DataFrame, test_start: str, test_end: str) -> pd.Timestamp:
+    week_start = example_week_start(series, test_start, test_end)
+    naive = series["timestamp"].dt.tz_localize(None)
+    week = series[naive.between(week_start, week_start + pd.Timedelta(days=7), inclusive="left")]
+    axis.plot(week["timestamp"], week["raw_uncorrected_MW"], color=COLORS["grey"], lw=1.0, label="uncorrected")
     axis.plot(week["timestamp"], week["m9_corrected_MW"], color=COLORS["orange"], lw=1.3, label="m9_pbm-corrected")
     axis.plot(week["timestamp"], week["manually_corrected_MW"], color=COLORS["dark_blue"], lw=0.9, ls="--",
-              label="manual reference")
+              label="reviewed reference")
     axis.axhline(0, color=COLORS["dark_blue"], lw=0.6)
     axis.set_ylabel("Net load (MW)")
     axis.xaxis.set_major_locator(mdates.DayLocator())
@@ -450,7 +489,8 @@ def draw_example_week(axis: Any, series: pd.DataFrame, test_start: str, test_end
 
 def draw_forecast_rmse(axis: Any, metrics: pd.DataFrame) -> None:
     colours = [COLORS["dark_blue"], COLORS["orange"], COLORS["grey"]]
-    labels = {"raw_uncorrected": "raw", "m9_corrected": "m9_pbm-corrected", "manually_corrected": "manual"}
+    labels = {"raw_uncorrected": "uncorrected", "m9_corrected": "m9_pbm-corrected",
+              "manually_corrected": "reviewed reference"}
     x, width = np.arange(len(CONDITIONS)), 0.26
     for k, (model, colour) in enumerate(zip(MODELS, colours, strict=True)):
         values = metrics[metrics["model"] == model].set_index("data_condition").loc[CONDITIONS, "rmse_MW"]
@@ -463,7 +503,7 @@ def draw_forecast_rmse(axis: Any, metrics: pd.DataFrame) -> None:
 
 
 def fig11_forecast_week(settings: Settings) -> Any:
-    """Gamma: the highest-impact week of the test month, raw, m9_pbm-corrected and manually corrected."""
+    """Gamma: the highest-impact week of the test month, uncorrected, m9_pbm-corrected and reviewed reference."""
     apply_paper_style()
     g = settings["gamma"]
     figure, axis = plt.subplots(figsize=(COLUMN_WIDTH, 2.6))
@@ -476,7 +516,53 @@ def fig11_forecast_week(settings: Settings) -> Any:
     return figure
 
 
-def fig12_forecast_rmse(settings: Settings) -> Any:
+def draw_forecast_example(axis: Any, week: pd.DataFrame) -> None:
+    """The three models' forecasts of one week for one training condition, against the reviewed reference.
+
+    Args:
+        axis: the panel to draw on.
+        week: rows of the saved predictions for one data condition and seven days; ``y_pred`` and
+            ``y_reference`` in MW at fifteen-minute targets (``target_timestamp``, UTC).
+    """
+    colours = [COLORS["blue"], COLORS["orange"], COLORS["green"]]     # none close to the black reference line
+    reference = week[week["model"] == MODELS[0]]                      # every model carries the same reference
+    axis.plot(reference["target_timestamp"], reference["y_reference"], color="black", lw=1.2,
+              label="reviewed reference")
+    for model, colour in zip(MODELS, colours, strict=True):
+        one = week[week["model"] == model]
+        axis.plot(one["target_timestamp"], one["y_pred"], color=colour, lw=0.8, label=PAPER_MODEL_LABELS[model])
+    axis.axhline(0, color=COLORS["dark_blue"], lw=0.6)
+    axis.set_ylabel("Net load (MW)")
+    axis.xaxis.set_major_locator(mdates.DayLocator())
+    axis.xaxis.set_major_formatter(mdates.DateFormatter("%d"))
+    style_axis(axis, y_continuous=False)
+    axis.yaxis.set_major_locator(MultipleLocator(4))                  # a labelled tick every 4 MW
+
+
+def fig12_forecast_example(settings: Settings) -> Any:
+    """Gamma: one-week-ahead forecasts of the Fig. 11 week against the reviewed reference.
+
+    Panel (a) has the models trained on uncorrected data, panel (b) those trained on m9_pbm-corrected data.
+    The forecasts are the saved predictions of the reference run; nothing is fitted here.
+    """
+    apply_paper_style()
+    g = settings["gamma"]
+    week_start = example_week_start(results.gamma_series(settings), g["forecast_test_start"], g["forecast_test_end"])
+    predictions = results.gamma_predictions(settings).sort_values("target_timestamp")
+    start = week_start.tz_localize("UTC")
+    week = predictions[predictions["target_timestamp"].between(start, start + pd.Timedelta(days=7), inclusive="left")]
+    panels = (("raw_uncorrected", "a", "Trained on uncorrected data"),
+              ("m9_corrected", "b", "Trained on m9_pbm-corrected data"))
+    figure, axes = plt.subplots(2, 1, figsize=(COLUMN_WIDTH, 4.4), sharex=True, sharey=True)
+    for axis, (condition, letter, title) in zip(axes, panels, strict=True):
+        draw_forecast_example(axis, week[week["data_condition"] == condition])
+        panel_label(axis, letter, title)
+    axes[1].set_xlabel(f"Day of {week_start:%B %Y}")
+    legend_below(figure, axes[0], ncol=2)
+    return figure
+
+
+def fig13_forecast_rmse(settings: Settings) -> Any:
     """Gamma: one-week-ahead forecast RMSE by model and by the history the model was trained on."""
     apply_paper_style()
     figure, axis = plt.subplots(figsize=(COLUMN_WIDTH, 2.6))
@@ -522,7 +608,7 @@ def table01_datasets(settings: Settings) -> pd.DataFrame:
                  "Stations": "1 (Beta " + settings["gamma"]["station"].split("_")[1] + ")",
                  "Complete site-days": f"{len(per_day):,} ({n_sure} sure, {n_unsure} unsure)",
                  "Wrong-sign days": f"{int(per_day['label'].sum()):,} labelled", "Label source": "As Beta",
-                 "Allowed use": "Forecast targets on raw, m9_pbm-corrected and manually reviewed reference data"})
+                 "Allowed use": "Forecast targets on uncorrected, m9_pbm-corrected and reviewed reference data"})
     return pd.DataFrame(rows)
 
 
@@ -562,7 +648,8 @@ FIGURES: dict[str, FigureFn] = {
     "fig09_review_days": fig09_review_days,
     "fig10_remaining_errors": fig10_remaining_errors,
     "fig11_forecast_week": fig11_forecast_week,
-    "fig12_forecast_rmse": fig12_forecast_rmse,
+    "fig12_forecast_example": fig12_forecast_example,
+    "fig13_forecast_rmse": fig13_forecast_rmse,
 }
 TABLES: dict[str, TableFn] = {
     "table01_datasets": table01_datasets,
