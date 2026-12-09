@@ -139,11 +139,8 @@ def fig02_two_questions(settings: Settings) -> Any:
              bbox=NOTE_BOX)
     panel_label(bottom, "b", "Intervals: which slots should be flipped?")
     lo, hi = span(truth)
-    first, last = int(np.flatnonzero(truth)[0]), int(np.flatnonzero(truth)[-1])
-    bottom.axvspan(lo, hi, color=COLORS["red"], alpha=0.14, lw=0, label="reviewed span")
+    bottom.axvspan(lo, hi, color=COLORS["red"], alpha=0.14, lw=0, label="to flip")
     bottom.plot(HOURS[truth], np.full(int(truth.sum()), -0.5), "|", color=COLORS["red"], ms=6, mew=1.0)
-    bottom.text(0.98, 0.93, f"slots {first} to {last}", transform=bottom.transAxes, ha="right", va="top",
-                fontsize=7.5, bbox=NOTE_BOX)
     bottom.set_xlabel("Hour of day")
     bottom.set_ylim(-1.2, max(float(np.nanmax(y)), float(np.nanmax(s))) * 1.25)
     legend_below(figure, bottom, ncol=3)

@@ -1,12 +1,12 @@
 {
-  "code_sha256": "6c6d0af58a33f47f5fcc11c960da8efcc963f72e6c7d7ac23ac3609a428eef29",
+  "code_sha256": "77e6646b344efaf265692c16cb34cb86f9ddc4a6ad9a554dceec6c79d9a8f1af",
   "config": {
     "bytes": 6108,
     "path": "config/evaluation.yaml",
     "sha256": "b99ad367eb6f81ba049d7442c03adacb08087668147d1ceab6ac7ec01bed7b45"
   },
-  "created_utc": "2026-12-09T09:35:47+00:00",
-  "elapsed_s": 114.5,
+  "created_utc": "2026-12-09T21:04:04+00:00",
+  "elapsed_s": 73.5,
   "figures": [
     "fig01_sign_error",
     "fig02_two_questions",
@@ -111,14 +111,14 @@
       "sha256": "206afb985d4c14aaca23ab02c49f54391143dabadea231fc1229c792a3337929"
     },
     {
-      "bytes": 288960,
+      "bytes": 271606,
       "path": "results/paper/figures/fig02_two_questions.png",
-      "sha256": "1b55b559a5eca1fcae0751309f869fc621727d979c35340e25a1e16f5d560176"
+      "sha256": "d763cecff817b4d7109ff8a3584d925066bb3f19c6d1822bf77caee3b75afb74"
     },
     {
-      "bytes": 32912,
+      "bytes": 32126,
       "path": "results/paper/figures/fig02_two_questions.pdf",
-      "sha256": "fae7878d6e237ab4ce178b0e6d17f4246c40025e260658b40e79d408983d78bb"
+      "sha256": "b1a94e4182cb27398c93a6c88971ce4ad2866a57f363bef0e335bc4b8fbbc6db"
     },
     {
       "bytes": 145828,
